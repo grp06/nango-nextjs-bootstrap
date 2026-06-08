@@ -86,6 +86,10 @@ report the blocked state.
    - Go to Environment settings -> API Keys. Reuse an existing suitable dev API
      key if it can be revealed/copied, or create a new key with enough scope to
      create Connect sessions and read connections.
+   - If an icon-only copy/reveal action does not work through a Playwright
+     locator, inspect the visible DOM and click the specific icon node. Treat
+     the clipboard value as valid only after checking that it is non-empty and
+     key-like; do not print it.
    - Capture:
      - `NANGO_SECRET_KEY`
      - `NANGO_INTEGRATION_ID`
@@ -108,20 +112,30 @@ report the blocked state.
    --demo-user-display-name "Local Nango Demo"
    ```
 
+   After the script runs, verify that `.env.local` exists, `.env.local` is
+   ignored, `.env.example` is unignored, and `.env.example` contains no secret
+   value.
+
 5. Validate locally:
    ```bash
    npm run lint
    npm run build
    ```
 
+   If `npm audit` reports issues from the freshly scaffolded Next.js dependency
+   tree, mention them in the final report. Do not run `npm audit fix --force`
+   when npm says the fix is breaking or downgrades the selected framework.
+
 6. Start and test the app:
    ```bash
    npm run dev -- --port <PORT>
    ```
-   Open the exact local origin in Chrome, click `connect to github`, complete
-   the Nango/GitHub flow, and verify the page displays connection ID,
-   integration ID, provider, credential type, timestamps, scopes, tags,
-   metadata, and errors without exposing access tokens.
+   Open the exact local origin in Chrome and click `connect to github`. Nango
+   Connect UI may open as a full-page iframe and require a second click on its
+   own `Connect` button before GitHub auth starts. Complete the Nango/GitHub
+   flow, and verify the page displays connection ID, integration ID, provider,
+   credential type, timestamps, scopes, tags, metadata, and errors without
+   exposing access tokens.
 
 7. Verify in the Nango dashboard.
    - Go to Connections in the same Nango environment.
@@ -133,6 +147,10 @@ report the blocked state.
 Use visible page state as source of truth. Prefer Playwright locators from the
 latest DOM snapshot. After creating or editing a key/integration, reload the
 dashboard page and inspect the persisted value before treating setup as done.
+
+If a Nango dashboard page initially returns an empty DOM after navigation, wait
+briefly and re-check once before changing strategy; the dashboard can take a
+moment to hydrate.
 
 Do not broaden scope into syncing functions, proxy requests, production
 environments, or custom provider code unless the user asks. The default demo is
