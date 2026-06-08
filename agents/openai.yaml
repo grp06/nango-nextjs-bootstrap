@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nango Next.js Bootstrap"
+  short_description: "Scaffold Nango GitHub Next.js demos."
+  default_prompt: "Use $nango-nextjs-bootstrap to create a minimal Next.js Nango GitHub connection demo end to end."
